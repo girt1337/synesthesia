@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#100d18">
+  <meta name="description" content="SYNESTHESIA — организация событий в Москве. Камерные вечеринки, корпоративы, презентации и события под ключ.">
+  <title>SYNESTHESIA — события, которые чувствуются</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #100d18;
+      --bg-2: #171222;
+      --panel: #1d172a;
+      --panel-2: #241b33;
+      --text: #f4efff;
+      --muted: #aaa0b9;
+      --line: rgba(231, 215, 255, .15);
+      --purple: #a879ff;
+      --lilac: #d4b8ff;
+      --acid: #d7ff70;
+      --radius: 22px;
+      --max: 1240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: 'Manrope', sans-serif; overflow-x: hidden;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(ellipse at 75% 5%, rgba(116,65,180,.18), transparent 36%),
+                  radial-gradient(ellipse at 0% 48%, rgba(93,51,142,.12), transparent 34%);
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(var(--max), calc(100% - 64px)); margin: 0 auto; }
+    .mono, .eyebrow, .nav a, .tag, .price-note, .footer-small {
+      font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: .09em;
+    }
+    .eyebrow { color: var(--lilac); font-size: 11px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content:""; width: 22px; height: 1px; background: var(--purple); }
+    .section { padding: 104px 0; }
+    .section-head { display:flex; justify-content:space-between; align-items:end; gap:30px; margin-bottom:38px; }
+    h1,h2,h3,p { margin-top: 0; }
+    h1,h2,h3 { font-family:'Space Grotesk',sans-serif; letter-spacing:-.055em; }
+    h2 { font-size:clamp(38px,5.4vw,68px); line-height:.98; margin:16px 0 0; font-weight:600; }
+    .section-intro { color:var(--muted); max-width:340px; line-height:1.65; font-size:14px; margin:0 0 4px; }
+    .accent { color:var(--purple); }
+    .btn {
+      position:relative;overflow:hidden;display:inline-flex; justify-content:center; align-items:center; gap:12px;
+      min-height:52px; padding:0 23px; border-radius:999px; border:1px solid transparent;
+      background:var(--acid); color:#17151b; font-size:13px; font-weight:800;
+      transition:transform .25s, background .25s, box-shadow .25s; cursor:pointer;
+    }
+    .btn::after { content:"";position:absolute;inset:-60% auto -60% -45%;width:30%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:rotate(22deg);animation:buttonShine 7s ease-in-out infinite;pointer-events:none; }
+    .btn:hover { transform:translateY(-3px); box-shadow:0 10px 32px rgba(215,255,112,.17); }
+    .btn svg { width:15px; height:15px; }
+    .btn-ghost { background:transparent; border-color:var(--line); color:var(--text); }
+    .btn-ghost:hover { background:rgba(255,255,255,.06); box-shadow:none; }
+    /* header */
+    .header { position:fixed; z-index:50; top:0; left:0; right:0; border-bottom:1px solid transparent; transition:background .25s,border .25s; }
+    .header.scrolled { background:rgba(16,13,24,.88); backdrop-filter:blur(18px); border-color:var(--line); }
+    .nav-wrap { height:78px; display:flex; align-items:center; justify-content:space-between; }
+    .logo { font-family:'Space Grotesk',sans-serif; font-size:21px; font-weight:700; letter-spacing:-.07em; display:flex; align-items:center; gap:9px; }
+    .logo-mark { width:25px; height:25px; border:1px solid var(--purple); border-radius:50%; display:grid; place-items:center; color:var(--lilac); font-size:15px; }
+    .nav { display:flex; align-items:center; gap:30px; }
+    .nav a { font-size:10px; color:#c8bfd4; transition:color .2s; }
+    .nav a:hover { color:var(--acid); }
+    .nav-cta { padding:12px 18px; border:1px solid var(--line); border-radius:30px; font-size:10px!important; color:var(--text)!important; }
+    .menu-btn { display:none; background:none; color:var(--text); border:1px solid var(--line); border-radius:50%; width:42px; height:42px; font-size:20px; }
+    /* hero */
+    :root { --ticker-reserve:48px; }
+    .hero { min-height:min(560px,calc(100svh - var(--ticker-reserve))); height:calc(100svh - var(--ticker-reserve)); padding:76px 0 14px; display:flex; align-items:center; position:relative; overflow:hidden; }
+    .hero-grid { transform:translateY(-18px); }
+    .hero-grid { display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:center; position:relative; z-index:2; }
+    .hero-copy { padding:18px 0 28px; }
+    .hero-kicker { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:10px; letter-spacing:.07em; margin-bottom:23px; }
+    .live-dot { width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 15px var(--acid);animation:dotPulse 2.6s ease-in-out infinite; }
+    h1 { font-size:clamp(56px,6.5vw,92px); line-height:.88; margin:0 0 25px; font-weight:600; }
+    h1 span { display:block; color:var(--purple); font-style:italic; font-weight:500; }
+    .hero-text { color:#c1b8cd; font-size:16px; line-height:1.7; max-width:430px; margin-bottom:30px; }
+    .hero-actions { display:flex; gap:12px; flex-wrap:wrap; }
+    .hero-meta { display:flex; gap:30px; margin-top:34px; color:var(--muted); font-size:11px; }
+    .hero-meta strong { display:block; color:var(--text); font-family:'Space Grotesk'; font-size:21px; font-weight:500; margin-bottom:4px; }
+    .hero-art { height:clamp(340px,50svh,455px); position:relative; }
+    .hero-photo { position:absolute; inset:15px 25px 15px 35px; overflow:hidden; border-radius:48% 48% 18px 18px; background:#342244; }
+    .hero-photo img { width:100%;height:100%;object-fit:cover; filter:saturate(.72) contrast(1.08); }
+    .hero-photo::after { content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,12,32,.02),rgba(20,12,32,.45)); }
+    .hero-orbit { position:absolute; width:150px;height:150px;border:1px solid rgba(212,184,255,.6);border-radius:50%;right:-5px;top:15px;display:grid;place-items:center; transform:rotate(12deg); animation:orbitFloat 8s ease-in-out infinite; }
+    .hero-orbit span { font-family:'DM Mono';font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);transform:rotate(-12deg);text-align:center;line-height:1.8; }
+    .hero-sticker { position:absolute; bottom:38px;left:0; background:var(--acid);color:#19151f;padding:15px 18px;transform:rotate(-7deg);font-family:'Space Grotesk';font-size:12px;font-weight:700;line-height:1.25;box-shadow:0 12px 30px #09070e66;animation:stickerFloat 6s ease-in-out infinite; }
+    .hero-index { position:absolute; right:0;bottom:0;color:#80768f;font:10px 'DM Mono';writing-mode:vertical-rl; }
+    .hero-bg-word { position:absolute; bottom:-40px;left:0;white-space:nowrap;font:700 clamp(110px,18vw,250px)/.8 'Space Grotesk';letter-spacing:-.09em;color:rgba(174,128,255,.035);pointer-events:none; }
+    /* ticker */
+    .ticker { height:48px;overflow:hidden;border-block:1px solid var(--line);background:#171222;padding:0;display:flex;align-items:center; }
+    .ticker-track { display:flex;align-items:center;width:max-content;animation:ticker 28s linear infinite;will-change:transform; }
+    .ticker-sequence { display:flex;flex:0 0 auto;align-items:center; }
+    .ticker span { font:11px/1 'DM Mono';letter-spacing:.12em;text-transform:uppercase;color:#c6b8d8;padding:0 28px;white-space:nowrap; }
+    .ticker b { color:var(--acid);font-weight:400;margin-left:25px; }
+    @keyframes ticker { to { transform:translate3d(calc(0px - var(--ticker-distance)),0,0); } }
+    /* services */
+    .services-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:12px; }
+    .service { min-height:280px; padding:24px; border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(145deg,rgba(43,31,61,.78),rgba(25,20,36,.72)); display:flex;flex-direction:column;position:relative;overflow:hidden;transition:transform .3s,border-color .3s; }
+    .service:hover { transform:translateY(-6px);border-color:rgba(168,121,255,.7); }
+    .service-no { color:#81758f;font:11px 'DM Mono'; }
+    .service-icon { width:42px;height:42px;border:1px solid rgba(212,184,255,.35);border-radius:14px;display:grid;place-items:center;color:var(--lilac);font-size:20px;margin:28px 0 22px;animation:iconFloat 5s ease-in-out infinite; }
+    .service h3 { font-size:23px;line-height:1.05;margin:0 0 12px; }
+    .service p { color:var(--muted);font-size:12px;line-height:1.6;margin:0 0 25px; }
+    .service-bottom { margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:10px; }
+    .price { font:600 21px 'Space Grotesk'; }
+    .price small { display:block;color:var(--muted);font:9px 'DM Mono';letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px; }
+    .plus { color:var(--purple);font-size:23px; }
+    .price-note { color:#81778e;font-size:9px;margin-top:18px; }
+    /* about */
+    .about { background:var(--bg-2);border-block:1px solid var(--line); }
+    .about-grid { display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center; }
+    .about-visual { position:relative;min-height:500px; }
+    .about-img { position:absolute;overflow:hidden;border-radius:18px; }
+    .about-img.one { inset:0 22% 14% 0; }
+    .about-img.two { inset:45% 0 0 48%;border:7px solid var(--bg-2); }
+    .about-img img { width:100%;height:100%;object-fit:cover;filter:saturate(.65); }
+    .about-stamp { position:absolute;left:10px;bottom:0;width:105px;height:105px;border-radius:50%;background:linear-gradient(145deg,#c49bff,#9462e9);color:#171020;display:grid;place-items:center;text-align:center;font:10px 'DM Mono';line-height:1.5;transform:rotate(-12deg);animation:stampFloat 7s ease-in-out infinite;box-shadow:0 10px 34px rgba(168,121,255,.18); }
+    .about-copy h2 { margin-bottom:24px; }
+    .about-copy > p { color:var(--muted);font-size:14px;line-height:1.8;max-width:520px; }
+    .benefits { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px; }
+    .benefit { position:relative;isolation:isolate;overflow:hidden;min-height:112px;padding:16px 17px;border:1px solid rgba(212,184,255,.13);border-radius:15px;background:linear-gradient(145deg,rgba(48,36,66,.76),rgba(28,22,40,.76));transition:transform .3s,border-color .3s,background .3s; }
+    .benefit::after { content:"";position:absolute;z-index:-1;inset:-80% auto -80% -45%;width:45%;background:linear-gradient(90deg,transparent,rgba(206,177,255,.12),transparent);transform:rotate(20deg);animation:benefitShine 8s ease-in-out infinite; }
+    .benefit:hover { transform:translateY(-4px);border-color:rgba(168,121,255,.55);background:linear-gradient(145deg,rgba(56,40,78,.9),rgba(31,23,45,.9)); }
+    .benefit-no { display:inline-flex;align-items:center;justify-content:center;min-width:27px;height:22px;padding:0 7px;border:1px solid rgba(212,184,255,.22);border-radius:20px;color:var(--lilac);font:9px 'DM Mono';margin-bottom:12px;background:rgba(168,121,255,.08); }
+    .benefit strong { display:block;font:600 15px 'Space Grotesk';margin-bottom:6px; }
+    .benefit span:last-child { color:var(--muted);font-size:10px;line-height:1.5; }
+    /* gallery */
+    .gallery-grid { display:grid;grid-template-columns:1.1fr .9fr .9fr;grid-template-rows:220px 220px;gap:12px; }
+    .gallery-item { position:relative;overflow:hidden;border-radius:17px;background:var(--panel);margin:0; }
+    .gallery-item:first-child { grid-row:span 2; }
+    .gallery-item img { width:100%;height:100%;object-fit:cover;filter:saturate(.7);transition:transform .6s,filter .4s; }
+    .gallery-item:hover img { transform:scale(1.06);filter:saturate(1); }
+    .gallery-item::after { content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(12,8,18,.82)); }
+    .gallery-caption { position:absolute;z-index:1;left:19px;right:15px;bottom:17px;display:flex;justify-content:space-between;align-items:end;gap:10px; }
+    .gallery-caption strong { font:600 16px 'Space Grotesk'; }
+    .gallery-caption span { font:9px 'DM Mono';color:#d0c4dc;text-transform:uppercase;letter-spacing:.1em; }
+    /* reviews */
+    .reviews { padding:104px 0 28px;background:linear-gradient(130deg,#1a1425,#120f1a 70%);border-block:1px solid var(--line); }
+    .reviews-layout { display:grid;grid-template-columns:.94fr 1.06fr;gap:52px;align-items:stretch; }
+    .reviews-feature { min-width:0; }
+    .reviews-feature-sticky { position:sticky;top:88px;align-self:start;height:calc(100svh - 112px);max-height:calc(100svh - 112px);min-height:0;display:flex;flex-direction:column;gap:18px; }
+    .reviews-title { flex:0 0 auto; }
+    .reviews-title h2 { margin:16px 0 0;font-size:clamp(40px,4.2vw,58px);line-height:.96; }
+    .review-visual { position:relative;flex:1 1 auto;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#241b33; }
+    .review-visual img { width:100%;height:100%;object-fit:cover;filter:saturate(.72) contrast(1.04); }
+    .review-visual::after { content:"";position:absolute;inset:25% 0 0;background:linear-gradient(transparent,rgba(12,8,18,.82)); }
+    .review-visual-caption { position:absolute;z-index:1;left:19px;right:18px;bottom:17px;color:#fff;font:600 15px/1.25 'Space Grotesk';letter-spacing:-.02em; }
+    .reviews-content { min-width:0; }
+    .reviews-summary { display:grid;grid-template-columns:minmax(132px,.42fr) minmax(0,1fr);gap:22px;align-items:center;margin-bottom:24px;padding:0 0 22px;border-bottom:1px solid var(--line); }
+    .review-count { margin:0;padding:0;border:0;font:10px 'DM Mono';color:var(--muted);letter-spacing:.1em;text-transform:uppercase; }
+    .review-count b { display:block;font:600 clamp(30px,3vw,38px)/1 'Space Grotesk';color:var(--text);letter-spacing:-.06em;margin-bottom:7px;white-space:nowrap; }
+    .reviews-intro { color:var(--muted);font-size:13px;line-height:1.7;margin:0;max-width:none; }
+    .review-list { display:grid;gap:13px;min-width:0; }
+    .review-card { min-height:190px;padding:25px 28px;border:1px solid var(--line);border-radius:18px;background:rgba(38,29,52,.75);display:flex;flex-direction:column;justify-content:space-between; }
+    .stars { color:var(--acid);letter-spacing:3px;font-size:12px;margin-bottom:18px; }
+    .review-card blockquote { font:500 clamp(16px,1.55vw,20px)/1.48 'Space Grotesk';letter-spacing:-.02em;margin:0 0 22px; }
+    .review-author { display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:10px; }
+    .review-author strong { color:var(--text);font-size:11px;font-weight:600; }
+    /* faq */
+    .faq-grid { display:grid;grid-template-columns:.75fr 1.25fr;gap:65px; }
+    .faq-list { border-top:1px solid var(--line); }
+    .faq-item { border-bottom:1px solid var(--line); }
+    .faq-q { width:100%;background:none;border:0;color:var(--text);padding:23px 0;display:flex;justify-content:space-between;gap:20px;text-align:left;font:500 17px 'Space Grotesk';cursor:pointer; }
+    .faq-q span:last-child { color:var(--purple);font-size:23px;transition:transform .25s; }
+    .faq-a { max-height:0;overflow:hidden;transition:max-height .35s ease; }
+    .faq-a p { color:var(--muted);font-size:13px;line-height:1.75;max-width:620px;padding:0 35px 22px 0;margin:0; }
+    .faq-item.active .faq-a { max-height:180px; }
+    .faq-item.active .faq-q span:last-child { transform:rotate(45deg); }
+    /* contact */
+    .contact { padding:95px 0 105px;background:radial-gradient(ellipse at 80% 70%,rgba(125,76,190,.2),transparent 40%),#171222;border-top:1px solid var(--line); }
+    .contact-grid { display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:start; }
+    .contact-copy h2 { font-size:clamp(48px,7vw,86px);margin:17px 0 23px; }
+    .contact-copy > p { color:var(--muted);font-size:14px;line-height:1.7;max-width:400px; }
+    .contact-links { display:flex;flex-wrap:wrap;gap:10px;margin-top:30px; }
+    .contact-link { border:1px solid var(--line);border-radius:30px;padding:12px 16px;font-size:11px;transition:all .2s; }
+    .contact-link:hover { border-color:var(--purple);color:var(--lilac); }
+    .form-card { padding:30px;border-radius:22px;border:1px solid var(--line);background:rgba(29,23,42,.86); }
+    .form-card h3 { font-size:25px;margin:0 0 7px; }
+    .form-card > p { color:var(--muted);font-size:11px;margin-bottom:25px; }
+    .field { margin-bottom:15px; }
+    .field label { display:block;color:#c4b9d0;font:9px 'DM Mono';letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px; }
+    .field input,.field textarea,.field select { width:100%;border:1px solid var(--line);border-radius:11px;background:#15101f;color:var(--text);padding:14px 15px;outline:none;font-size:12px;transition:border .2s; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:var(--purple); }
+    .field textarea { min-height:90px;resize:vertical; }
+    .field select { appearance:none; }
+    .form-row { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .form-card .btn { width:100%;margin-top:4px; }
+    .form-note { color:#84798f;font-size:9px;line-height:1.5;margin:13px 0 0; }
+    .form-status { color:var(--acid);font-size:11px;margin-top:12px;min-height:16px; }
+    /* footer */
+    footer { padding:27px 0;border-top:1px solid var(--line);background:#100d18; }
+    .footer-inner { display:flex;justify-content:space-between;align-items:center;gap:20px; }
+    .footer-small { color:#82778e;font-size:9px;line-height:1.7; }
+    .footer-social { display:flex;gap:18px;color:#c3b8ce;font-size:11px; }
+    .footer-social a:hover { color:var(--acid); }
+    .reveal { opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity:1;transform:none; }
+    @keyframes dotPulse { 0%,100% { box-shadow:0 0 5px rgba(215,255,112,.4); } 50% { box-shadow:0 0 18px rgba(215,255,112,.9); } }
+    @keyframes orbitFloat { 0%,100% { transform:translateY(0) rotate(12deg); } 50% { transform:translateY(-9px) rotate(18deg); } }
+    @keyframes stickerFloat { 0%,100% { transform:translateY(0) rotate(-7deg); } 50% { transform:translateY(-7px) rotate(-4deg); } }
+    @keyframes stampFloat { 0%,100% { transform:translateY(0) rotate(-12deg); } 50% { transform:translateY(-7px) rotate(-7deg); } }
+    @keyframes iconFloat { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-4px); } }
+    @keyframes benefitShine { 0%,65%,100% { left:-55%;opacity:0; } 72% { opacity:1; } 88% { left:125%;opacity:0; } }
+    @keyframes buttonShine { 0%,70%,100% { left:-45%;opacity:0; } 76% { opacity:1; } 92% { left:130%;opacity:0; } }
+
+    @media (max-width: 950px) {
+      .wrap { width:min(100% - 42px,var(--max)); }
+      .nav { gap:17px; }
+      .nav a { font-size:9px; }
+      .hero-art { height:clamp(340px,48svh,420px); }
+      .services-grid { grid-template-columns:repeat(2,1fr); }
+      .about-grid { gap:38px; }
+      .about-visual { min-height:430px; }
+      .reviews-layout { grid-template-columns:1fr;gap:26px; }
+      .reviews-feature-sticky { position:static;height:auto;max-height:none; }
+      .reviews-title h2 { font-size:clamp(42px,6.5vw,58px); }
+      .review-visual { height:clamp(250px,38vw,360px);flex:none; }
+      .reviews-content { display:flex;flex-direction:column; }
+      .reviews-summary { grid-template-columns:minmax(130px,.38fr) minmax(0,1fr); }
+      .faq-grid { gap:38px; }
+      .contact-grid { gap:35px; }
+    }
+    @media (min-width: 951px) and (max-height: 720px) {
+      .reviews-feature-sticky { top:82px;height:calc(100svh - 100px);max-height:calc(100svh - 100px);gap:12px; }
+      .reviews-title h2 { font-size:clamp(34px,3.6vw,48px); }
+      .review-visual { min-height:170px; }
+    }
+    @media (min-width: 701px) and (max-height: 720px) {
+      .hero { padding-top:66px;padding-bottom:10px; }
+      .hero-grid { transform:translateY(-12px);gap:22px; }
+      .hero-art { height:clamp(315px,46svh,390px); }
+      h1 { font-size:clamp(48px,5.8vw,78px); }
+      .hero-text { margin-bottom:22px;font-size:14px; }
+    }
+    @media (max-width: 700px) {
+      html { scroll-padding-top:72px; }
+      .wrap { width:calc(100% - 36px); }
+      .section { padding:76px 0; }
+      .section-head { display:block;margin-bottom:28px; }
+      .section-intro { margin-top:17px; }
+      .nav-wrap { height:68px; }
+      .menu-btn { display:block; }
+      .nav { display:none;position:absolute;top:67px;left:0;right:0;padding:18px;background:rgba(16,13,24,.98);border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0; }
+      .nav.open { display:flex; }
+      .nav a { padding:14px 4px;font-size:11px;border-bottom:1px solid rgba(255,255,255,.06); }
+      .nav .nav-cta { text-align:center;margin-top:12px;border:1px solid var(--line); }
+      .hero { min-height:unset;height:auto;padding:88px 0 32px; }
+      .hero-grid { grid-template-columns:1fr;gap:8px; }
+      .hero-copy { padding:8px 0 0; }
+      .hero-kicker { margin-bottom:18px;font-size:8px; }
+      h1 { font-size:clamp(43px,11.7vw,70px);line-height:.9;margin-bottom:19px; }
+      .hero-text { font-size:13px;max-width:340px; }
+      .hero-actions .btn { min-height:48px;padding:0 18px;font-size:11px; }
+      .hero-meta { margin-top:24px;gap:22px; }
+      .hero-meta strong { font-size:18px; }
+      .hero-art { height:270px;margin:4px 0 0; }
+      .hero-photo { inset:8px 28px 8px 38px;border-radius:48% 48% 14px 14px; }
+      .hero-orbit { width:105px;height:105px;right:0;top:0; }
+      .hero-orbit span { font-size:7px; }
+      .hero-sticker { bottom:14px;left:0;padding:11px 13px;font-size:10px; }
+      .hero-index { font-size:8px; }
+      .ticker { height:38px;padding:0; }
+      .ticker span { font-size:9px;padding:0 17px; }
+      h2 { font-size:clamp(38px,11vw,56px); }
+      .services-grid { grid-template-columns:1fr 1fr;gap:9px; }
+      .service { min-height:245px;padding:17px;border-radius:16px; }
+      .service-icon { margin:20px 0 17px;width:36px;height:36px; }
+      .service h3 { font-size:18px; }
+      .service p { font-size:10px; }
+      .price { font-size:17px; }
+      .price small { font-size:8px; }
+      .price-note { line-height:1.6; }
+      .about-grid { grid-template-columns:1fr;gap:30px; }
+      .about-visual { min-height:370px;order:2; }
+      .about-copy { order:1; }
+      .about-copy > p { font-size:12px; }
+      .benefits { gap:9px; }
+      .benefit { min-height:108px;padding:13px 12px;border-radius:13px; }
+      .benefit-no { margin-bottom:9px; }
+      .benefit strong { font-size:13px; }
+      .benefit span:last-child { font-size:9px; }
+      .gallery-grid { width:100%;max-width:620px;margin-inline:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:230px repeat(2,205px);gap:11px; }
+      .gallery-item { min-width:0;width:100%;min-height:0; }
+      .gallery-item:first-child { grid-column:1 / -1;grid-row:auto; }
+      .gallery-item:not(:first-child) { aspect-ratio:.9 / 1; }
+      .gallery-caption { left:13px;right:13px;bottom:13px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px; }
+      .gallery-caption strong { font-size:clamp(13px,3.5vw,16px);line-height:1.12; }
+      .gallery-caption span { font-size:8px;line-height:1.35;letter-spacing:.07em;white-space:normal; }
+      .reviews { padding:76px 0 58px; }
+      .reviews-layout,.faq-grid { grid-template-columns:1fr;gap:23px; }
+      .reviews-feature-sticky { position:static;height:auto;max-height:none;gap:16px; }
+      .reviews-title h2 { font-size:clamp(38px,11vw,56px); }
+      .review-visual { height:220px;min-height:0;flex:none; }
+      .reviews-summary { grid-template-columns:minmax(104px,.38fr) minmax(0,1fr);gap:14px;margin-bottom:18px;padding-bottom:17px; }
+      .review-count { margin:0;padding:0; }
+      .review-count b { font-size:28px; }
+      .reviews-intro { font-size:12px;line-height:1.6; }
+      .review-list { gap:10px; }
+      /* На телефоне оставляем три наиболее универсальные истории, чтобы раздел не растягивался. */
+      .review-list .review-card:nth-child(n + 4) { display:none; }
+      .review-card { min-height:175px;padding:20px;border-radius:15px; }
+      .review-card blockquote { font-size:17px; }
+      .faq-q { font-size:15px;padding:20px 0; }
+      .contact { padding:76px 0; }
+      .contact-grid { grid-template-columns:1fr;gap:30px; }
+      .contact-copy h2 { font-size:clamp(52px,14vw,76px); }
+      .contact-copy > p { font-size:12px; }
+      .form-card { padding:21px;border-radius:17px; }
+      .form-card h3 { font-size:22px; }
+      .form-row { gap:9px; }
+      .footer-inner { align-items:flex-start;flex-direction:column; }
+      .footer-social { gap:16px; }
+    }
+    @media (max-width: 370px) {
+      .reviews-summary { grid-template-columns:1fr;gap:10px; }
+      .review-count b { font-size:27px; }
+
+      .wrap { width:calc(100% - 28px); }
+      .services-grid { grid-template-columns:1fr; }
+      .service { min-height:220px; }
+      .gallery-grid { grid-template-rows:205px repeat(2,190px);gap:9px; }
+      .gallery-caption { left:10px;right:10px;bottom:11px; }
+      .gallery-caption strong { font-size:12px; }
+      .gallery-caption span { font-size:7px; }
+      .hero-meta { gap:16px; }
+      .hero-meta strong { font-size:16px; }
+      .form-row { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important; }
+      .reveal { opacity:1;transform:none; }
+      .hero-orbit,.hero-sticker,.about-stamp,.service-icon,.live-dot,.benefit::after,.btn::after { animation:none!important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header" id="header">
+    <div class="wrap nav-wrap">
+      <a class="logo" href="#top" aria-label="SYNESTHESIA — на главную"><span class="logo-mark">✳</span> SYNESTHESIA</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-expanded="false">☰</button>
+      <nav class="nav" id="nav">
+        <a href="#services">УСЛУГИ</a><a href="#about">О НАС</a><a href="#works">ПРОЕКТЫ</a><a href="#reviews">ОТЗЫВЫ</a><a href="#faq">ВОПРОСЫ</a>
+        <a class="nav-cta" href="#contact">ОБСУДИТЬ ИДЕЮ ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="live-dot"></span> АГЕНТСТВО СОБЫТИЙ · МОСКВА · С 2024 ГОДА</div>
+          <h1>ТВОЯ ИДЕЯ<br><span>НАШ МАСШТАБ</span></h1>
+          <p class="hero-text">События, которые выходят за рамки обычного. Придумываем, собираем и создаём атмосферу, которую хочется прожить ещё раз.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#contact">Связаться с нами <span>↗</span></a>
+            <a class="btn btn-ghost" href="#works">Смотреть проекты <span>↓</span></a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>Под ключ</strong>от идеи до последней детали</div>
+            <div><strong>Москва</strong>работаем в городе</div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-photo"><img src="https://images.pexels.com/photos/167491/pexels-photo-167491.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Атмосфера вечернего мероприятия с подсветкой"></div>
+          <div class="hero-orbit"><span>ЭТО БУДЕТ<br>СЛОЖНО<br>ЗАБЫТЬ</span></div>
+          <div class="hero-sticker">ИДЕИ, КОТОРЫЕ<br>ОЖИВАЮТ<br>В ДЕТАЛЯХ</div>
+          <div class="hero-index">МОСКВА / SYNESTHESIA</div>
+        </div>
+      </div>
+      <div class="hero-bg-word">SYNESTHESIA</div>
+    </section>
+
+    <div class="ticker" aria-label="Что мы создаём">
+      <div class="ticker-track">
+        <div class="ticker-sequence">
+          <span>ПРИДУМЫВАЕМ <b>·</b></span><span>СОБИРАЕМ <b>·</b></span><span>УДИВЛЯЕМ <b>·</b></span><span>СОЗДАЁМ ВПЕЧАТЛЕНИЯ <b>·</b></span><span>ДЕЛАЕМ ПО-СВОЕМУ <b>·</b></span>
+        </div>
+        <div class="ticker-sequence" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">01 / НАШИ УСЛУГИ</div><h2>НАШИ ФОРМАТЫ<br><span class="accent">ТВОЙ ВЫБОР</span></h2></div>
+          <p class="section-intro">От камерной встречи до события, о котором говорят. Подберём формат, площадку и команду под твою задачу.</p>
+        </div>
+        <div class="services-grid">
+          <article class="service reveal"><span class="service-no">01 / ЧАСТНЫЕ СОБЫТИЯ</span><div class="service-icon">◉</div><h3>Частные<br>события</h3><p>Дни рождения, вечеринки, особенные поводы и встречи без шаблонов.</p><div class="service-bottom"><div class="price"><small>стоимость от</small>80 000 ₽</div><span class="plus">↗</span></div></article>
+          <article class="service reveal"><span class="service-no">02 / ДЛЯ БРЕНДОВ</span><div class="service-icon">◈</div><h3>Бренд-<br>мероприятия</h3><p>Презентации, открытия, временные пространства и события с характером твоего бренда.</p><div class="service-bottom"><div class="price"><small>стоимость от</small>150 000 ₽</div><span class="plus">↗</span></div></article>
+          <article class="service reveal"><span class="service-no">03 / ДЛЯ КОМАНД</span><div class="service-icon">⌁</div><h3>Корпоративы<br>и командные события</h3><p>Командные события, которые объединяют, а не просто занимают вечер.</p><div class="service-bottom"><div class="price"><small>стоимость от</small>120 000 ₽</div><span class="plus">↗</span></div></article>
+          <article class="service reveal"><span class="service-no">04 / ПРОДАКШН</span><div class="service-icon">◌</div><h3>Концепции<br>и продакшн</h3><p>Идея, визуал, декор, свет, звук и все детали в одной системе.</p><div class="service-bottom"><div class="price"><small>стоимость от</small>45 000 ₽</div><span class="plus">↗</span></div></article>
+        </div>
+        <p class="price-note">* Цены ориентировочные. Финальная смета зависит от формата, количества гостей, площадки и наполнения.</p>
+      </div>
+    </section>
+
+    <section class="section about" id="about">
+      <div class="wrap about-grid">
+        <div class="about-visual reveal">
+          <div class="about-img one"><img src="https://images.pexels.com/photos/787961/pexels-photo-787961.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="Свет и декор на мероприятии"></div>
+          <div class="about-img two"><img src="https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg?auto=compress&cs=tinysrgb&w=700" alt="Гости на музыкальном событии"></div>
+          <div class="about-stamp">СОБЫТИЯ<br>БЕЗ ЗАБОТ</div>
+        </div>
+        <div class="about-copy reveal">
+          <div class="eyebrow">02 / ПОЧЕМУ SYNESTHESIA</div>
+          <h2>МЫ СОЗДАЁМ<br><span class="accent">НЕ ПРОСТО</span><br>СОБЫТИЯ</h2>
+          <p>Мы соединяем людей, идеи, музыку, пространство и детали в единое впечатление. Не работаем по одному сценарию — каждый проект собираем с нуля под тебя.</p>
+          <div class="benefits">
+            <div class="benefit"><span class="benefit-no">01</span><strong>Всё прозрачно</strong><span>Понятная смета, этапы и сроки до старта</span></div>
+            <div class="benefit"><span class="benefit-no">02</span><strong>Один контакт</strong><span>Личный менеджер на всём пути</span></div>
+            <div class="benefit"><span class="benefit-no">03</span><strong>Своё настроение</strong><span>Не копируем чужое — ищем твою интонацию</span></div>
+            <div class="benefit"><span class="benefit-no">04</span><strong>Под ключ</strong><span>Организация и координация на нас</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="works">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div><div class="eyebrow">03 / ИЗБРАННЫЕ МОМЕНТЫ</div><h2>ЭТО БЫЛО<br><span class="accent">ГРОМКО</span></h2></div>
+          <p class="section-intro">Каждый проект — отдельная вселенная. Вот несколько визуальных ориентиров того, что мы любим создавать.</p>
+        </div>
+        <div class="gallery-grid">
+          <figure class="gallery-item reveal"><img src="https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Концертное событие с фиолетовым светом"><figcaption class="gallery-caption"><strong>NEON FREQUENCY</strong><span>ВЕЧЕРИНКА / 2025</span></figcaption></figure>
+          <figure class="gallery-item reveal"><img src="https://images.pexels.com/photos/2747449/pexels-photo-2747449.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Атмосфера вечерней вечеринки"><figcaption class="gallery-caption"><strong>AFTER HOURS</strong><span>ЧАСТНОЕ СОБЫТИЕ / 2025</span></figcaption></figure>
+          <figure class="gallery-item reveal"><img src="https://images.pexels.com/photos/169198/pexels-photo-169198.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Декор и свет на событии"><figcaption class="gallery-caption"><strong>FORM / SPACE</strong><span>ДЛЯ БРЕНДА / 2025</span></figcaption></figure>
+          <figure class="gallery-item reveal"><img src="https://images.pexels.com/photos/1540406/pexels-photo-1540406.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Танцпол и световые эффекты"><figcaption class="gallery-caption"><strong>NO SIGNAL</strong><span>МУЗЫКА / 2024</span></figcaption></figure>
+          <figure class="gallery-item reveal"><img src="https://images.pexels.com/photos/787961/pexels-photo-787961.jpeg?auto=compress&cs=tinysrgb&w=900" alt="Световая инсталляция"><figcaption class="gallery-caption"><strong>VIOLET ROOM</strong><span>ИНСТАЛЛЯЦИЯ / 2024</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reviews" id="reviews">
+      <div class="wrap">
+        <div class="reviews-layout">
+          <aside class="reviews-feature" aria-label="Впечатления гостей">
+            <div class="reviews-feature-sticky">
+              <div class="reviews-title">
+                <div class="eyebrow">04 / ВПЕЧАТЛЕНИЯ ГОСТЕЙ</div>
+                <h2>НЕ ТОЛЬКО<br><span class="accent">МЫ</span><br>ТАК СЧИТАЕМ</h2>
+              </div>
+              <div class="review-visual">
+                <img src="https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1000" alt="Гости на музыкальном событии в свете софитов">
+                <div class="review-visual-caption">СОБЫТИЯ, КОТОРЫЕ<br>ОСТАЮТСЯ В ПАМЯТИ</div>
+              </div>
+            </div>
+          </aside>
+          <div class="reviews-content">
+            <div class="reviews-summary">
+              <div class="review-count"><b>4.9 / 5</b>оценка гостей</div>
+              <p class="reviews-intro">Лучше всего о событии говорят те, кто был внутри. Несколько историй от людей, для которых мы создавали этот день.</p>
+            </div>
+            <div class="review-list">
+              <article class="review-card reveal"><div><div class="stars">★★★★★</div><blockquote>«Мы хотели не просто красивую площадку, а вечер, в котором всё будет работать на одно настроение. Команда очень точно собрала музыку, свет и декор, а в день события мы вообще не думали об организационных мелочах — просто были с гостями. Получилось именно так, как хотелось, и даже немного лучше».</blockquote></div><div class="review-author"><strong>АЛИНА К.</strong><span>ЧАСТНОЕ СОБЫТИЕ</span></div></article>
+              <article class="review-card reveal"><div><div class="stars">★★★★★</div><blockquote>«Для презентации бренда было важно, чтобы каждый элемент поддерживал общую идею: от первого впечатления на входе до света и музыки в зале. Команда быстро уловила задачу, предложила несколько сильных решений и спокойно вела весь процесс. В день мероприятия всё работало слаженно, а мы могли сосредоточиться на гостях и самом событии».</blockquote></div><div class="review-author"><strong>МАКСИМ Р.</strong><span>СОБЫТИЕ БРЕНДА</span></div></article>
+              <article class="review-card reveal"><div><div class="stars">★★★★★</div><blockquote>«Мы отмечали важную семейную дату и переживали, получится ли объединить гостей разного возраста. В итоге пространство получилось очень тёплым, программа не перетягивала на себя внимание, а каждый чувствовал себя частью праздника. Особенно понравилось, что команда была рядом, но совершенно не отвлекала нас от самого вечера».</blockquote></div><div class="review-author"><strong>ЕКАТЕРИНА М.</strong><span>ЧАСТНОЕ СОБЫТИЕ</span></div></article>
+              <article class="review-card reveal"><div><div class="stars">★★★★★</div><blockquote>«Хотелось устроить камерный вечер для близких, но при этом продумать всё так, чтобы праздник не выглядел обычным ужином. Нам помогли с площадкой, светом, музыкой и небольшими деталями, которые сделали атмосферу по-настоящему личной. Весь вечер чувствовалось, что команда держит процесс под контролем, а мы могли спокойно проводить время с гостями. Получилось очень цельно и тепло».</blockquote></div><div class="review-author"><strong>АРТЁМ П.</strong><span>ЧАСТНОЕ СОБЫТИЕ</span></div></article>
+              <article class="review-card reveal"><div><div class="stars">★★★★★</div><blockquote>«Нам нужно было собрать большую команду после насыщенного рабочего года и сделать вечер, который действительно объединит людей. Получилось легко и естественно: хорошая площадка, продуманная логистика, музыка и детали, которые создавали настроение, но не мешали общению. Спасибо за внимательность и за то, что взяли на себя все организационные вопросы».</blockquote></div><div class="review-author"><strong>ДЕНИС Л.</strong><span>КОРПОРАТИВ</span></div></article>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap faq-grid">
+        <div class="reveal"><div class="eyebrow">05 / ПОЛЕЗНО ЗНАТЬ</div><h2>ЕСТЬ<br><span class="accent">ВОПРОСЫ?</span></h2><p class="section-intro" style="margin-top:20px">Собрали короткие ответы на то, что обычно хочется узнать до первого сообщения.</p></div>
+        <div class="faq-list reveal">
+          <div class="faq-item active"><button class="faq-q" aria-expanded="true"><span>Сколько стоит организация?</span><span>+</span></button><div class="faq-a"><p>Стоимость зависит от формата, числа гостей, площадки и программы. На сайте указаны стартовые ориентиры. После короткого брифа подготовим варианты и прозрачную смету.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>За сколько времени нужно обратиться?</span><span>+</span></button><div class="faq-a"><p>Лучше за 3–6 недель для небольшого события и за 2–3 месяца для масштабного проекта. Если дата близко — всё равно напиши, проверим возможности.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Можно заказать только часть услуг?</span><span>+</span></button><div class="faq-a"><p>Да. Можем подключиться только к разработке концепции, подбору площадки, декору, техническому продакшну или координации в день события.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>В каком городе вы работаете?</span><span>+</span></button><div class="faq-a"><p>Работаем только в Москве. Поможем подобрать площадку и команду в пределах города.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false"><span>Что нужно для первого разговора?</span><span>+</span></button><div class="faq-a"><p>Достаточно примерной даты, количества гостей и идеи — даже если она пока звучит как «хочу что-то необычное». Остальное поможем сформулировать.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="contact-copy reveal">
+          <div class="eyebrow">06 / НАЧНЁМ С ИДЕИ</div>
+          <h2>ДАВАЙ<br><span class="accent">СОЗДАДИМ</span><br>ЭТО</h2>
+          <p>Расскажи, что задумал. Мы вернёмся с идеями, примерным бюджетом и следующим шагом — без обязательств.</p>
+          <div class="contact-links">
+            <a class="contact-link" href="https://t.me/" target="_blank" rel="noopener">Telegram ↗</a>
+            <a class="contact-link" href="tel:+70000000000">Позвонить ↗</a>
+            <a class="contact-link" href="mailto:hello@synesthesia.example">Почта ↗</a>
+          </div>
+        </div>
+        <form class="form-card reveal" id="contactForm">
+          <h3>Расскажи о своей идее</h3>
+          <p>Пара деталей — и мы сможем начать.</p>
+          <div class="form-row">
+            <div class="field"><label for="name">Как тебя зовут *</label><input id="name" name="name" placeholder="Имя" required></div>
+            <div class="field"><label for="contactWay">Как связаться? *</label><input id="contactWay" name="contact" placeholder="@telegram / телефон" required></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label for="eventType">Формат</label><select id="eventType" name="type"><option>Пока не определился(ась)</option><option>Частное событие</option><option>Бренд-мероприятие</option><option>Корпоратив</option><option>Концепция / продакшн</option></select></div>
+            <div class="field"><label for="date">Когда планируешь?</label><input id="date" name="date" placeholder="Дата или месяц"></div>
+          </div>
+          <div class="field"><label for="message">Немного о событии</label><textarea id="message" name="message" placeholder="Идея, количество гостей, пожелания..."></textarea></div>
+          <button class="btn" type="submit">Отправить заявку <span>↗</span></button>
+          <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
+          <p class="form-note">Отправляя заявку, вы соглашаетесь на использование указанных данных для ответа на обращение.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <a class="logo" href="#top"><span class="logo-mark">✳</span> SYNESTHESIA</a>
+      <div class="footer-small">АГЕНТСТВО СОБЫТИЙ · МОСКВА<br>© 2026 SYNESTHESIA. СОЗДАЁМ ВПЕЧАТЛЕНИЯ</div>
+      <div class="footer-social"><a href="https://t.me/" target="_blank" rel="noopener">TG ↗</a><a href="mailto:hello@synesthesia.example">MAIL ↗</a><a href="#top">НАВЕРХ ↑</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const header = document.getElementById('header');
+    const menuBtn = document.getElementById('menuBtn');
+    const nav = document.getElementById('nav');
+    // Build two equal ticker sequences. The moving copy is always followed by
+    // a full-width copy, so there can be no empty gap at any viewport width.
+    const ticker = document.querySelector('.ticker');
+    const tickerTrack = ticker.querySelector('.ticker-track');
+    const tickerSequence = tickerTrack.querySelector('.ticker-sequence');
+    const tickerLoop = tickerTrack.querySelector('.ticker-sequence[aria-hidden="true"]');
+    const tickerSeed = tickerSequence.innerHTML;
+
+    function buildTicker() {
+      tickerSequence.innerHTML = tickerSeed;
+      const baseWidth = tickerSequence.scrollWidth;
+      if (!baseWidth) return;
+
+      // Keep at least one viewport plus one full sequence in each half.
+      const targetWidth = ticker.clientWidth + baseWidth;
+      while (tickerSequence.scrollWidth < targetWidth) {
+        tickerSequence.insertAdjacentHTML('beforeend', tickerSeed);
+      }
+
+      tickerLoop.innerHTML = tickerSequence.innerHTML;
+      const distance = tickerSequence.getBoundingClientRect().width;
+      const duration = Math.max(18, distance / 65);
+      tickerTrack.style.animation = 'none';
+      tickerTrack.style.setProperty('--ticker-distance', `${distance}px`);
+      // Force style calculation before restarting the infinite animation.
+      void tickerTrack.offsetWidth;
+      tickerTrack.style.animation = `ticker ${duration}s linear infinite`;
+    }
+
+    buildTicker();
+    window.addEventListener('resize', buildTicker, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(buildTicker);
+    }
+
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 20);
+    }, { passive: true });
+
+    menuBtn.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.textContent = open ? '×' : '☰';
+    });
+    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      nav.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.textContent = '☰';
+    }));
+
+    document.querySelectorAll('.faq-q').forEach(button => {
+      button.addEventListener('click', () => {
+        const item = button.closest('.faq-item');
+        const active = item.classList.toggle('active');
+        button.setAttribute('aria-expanded', String(active));
+      });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    document.getElementById('contactForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const subject = encodeURIComponent('Заявка с сайта SYNESTHESIA');
+      const body = encodeURIComponent(
+        `Имя: ${data.get('name')}\nКонтакт: ${data.get('contact')}\nФормат: ${data.get('type')}\nДата: ${data.get('date')}\nОписание: ${data.get('message')}`
+      );
+      document.getElementById('formStatus').textContent = 'Откроется почтовое приложение для отправки заявки.';
+      window.location.href = `mailto:hello@synesthesia.example?subject=${subject}&body=${body}`;
+    });
+  </script>
+</body>
+</html>
